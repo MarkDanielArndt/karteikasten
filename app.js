@@ -286,7 +286,7 @@ function seiteLernen() {
 function themenDialog() {
   const themen = { ...filter.themen };
   const liste = K.themenListe(karten);
-  offeneThemen ??= new Set(liste.length <= 14 ? liste.map((t) => t.pfad) : []);
+  offeneThemen ??= new Set(liste.filter((t) => liste.length <= 14 || !t.tiefe).map((t) => t.pfad));
   for (const p of Object.keys(themen)) { // gewählte Unterthemen immer sichtbar machen
     const teile = p.split('/');
     for (let i = 1; i < teile.length; i++) offeneThemen.add(teile.slice(0, i).join('/'));

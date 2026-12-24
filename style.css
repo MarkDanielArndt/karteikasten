@@ -50,9 +50,9 @@ button, label.knopf, .bildknopf { cursor: pointer; touch-action: manipulation; }
 .lasche { position: absolute; top: 2px; left: calc(var(--platz) * 17.1%); width: var(--lasche-b); height: 1.6rem; border-radius: 7px 7px 0 0; background: var(--f); color: #10202c; font-weight: 700; display: grid; place-items: center; line-height: 1; z-index: 1; }
 .blatt { position: relative; display: flex; align-items: center; background: var(--f); color: #10202c; border-radius: 3px 3px 0 0; padding: .3rem .8rem; min-height: 2.1rem; font-weight: 600; font-size: .95rem; }
 /* Kartenstapel vor der Trennwand: Höhe zeigt, wie viele Karten im Fach liegen */
-.stapel { display: block; position: absolute; left: 2%; right: 2%; bottom: 0; height: var(--stapel); z-index: 2;
+.stapel { display: block; position: absolute; left: 2%; right: 2%; bottom: calc(max(var(--stapel), .95rem) - var(--stapel)); height: var(--stapel); z-index: 2;
   background: repeating-linear-gradient(to bottom, #fff 0 3px, #b9cbd6 3px 4px); border-radius: 2px 2px 0 0; }
-.fach { padding-bottom: var(--stapel); isolation: isolate; z-index: 0; }
+.fach { padding-bottom: max(var(--stapel), .95rem); isolation: isolate; z-index: 0; }
 .fach .blatt { transition: filter .15s; }
 .fach.aus .blatt, .fach.aus .lasche { background: color-mix(in srgb, var(--f) 22%, var(--tisch)); color: var(--grau); }
 .fach.aus .stapel { opacity: .45; }
@@ -152,6 +152,6 @@ input::placeholder, textarea::placeholder { color: var(--grau); opacity: .85; }
 .meldung button { pointer-events: auto; background: none; border: 0; color: #ffd45e; font-weight: 700; padding: .3rem 0; }
 
 @media (max-height: 690px) { .g1 { font-size: 2rem; } .fach + .fach { margin-top: -1.1rem; }
-  .fach { padding-bottom: calc(var(--stapel) * .55); } .stapel { height: calc(var(--stapel) * .55); } .blatt { min-height: 1.8rem; padding-block: .1rem; }
+  .fach { padding-bottom: max(calc(var(--stapel) * .55), .95rem); } .stapel { height: calc(var(--stapel) * .55); bottom: calc(max(calc(var(--stapel) * .55), .95rem) - var(--stapel) * .55); } .blatt { min-height: 1.8rem; padding-block: .1rem; }
   .kopf { padding: .6rem 0 .5rem; } .kasten { margin-top: .4rem; } .front { padding: .8rem; } .schild { padding: .45rem 1rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
