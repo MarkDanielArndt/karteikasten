@@ -48,13 +48,25 @@ export function auswahl(karten, stand, filter) {
   );
 }
 
-// Gewichtete Zufallsziehung. Die zuletzt gezeigten Karten setzen kurz aus.
+// Karten ab Fach 2 pausieren nach einer Antwort, bis PAUSE andere Antworten gefallen sind.
+// Das ergibt sich aus den gespeicherten Zeiten und gilt deshalb auch nach Beenden und auf anderen Geräten.
+export const PAUSE = 50;
+export function pausierte(pool, stand) {
+  const letzte = Object.keys(stand).filter((k) => stand[k].zeit)
+    .sort((a, b) => (stand[a].zeit < stand[b].zeit ? 1 : -1)).slice(0, PAUSE);
+  const imPool = new Set(pool.map((a) => a.key));
+  return new Set(letzte.filter((k) => imPool.has(k) && fachVon(stand, k) > 1).slice(0, Math.floor(pool.length / 2)));
+}
+
+// Gewichtete Zufallsziehung. Zuletzt gezeigte und pausierte Karten setzen aus.
 export function ziehe(pool, stand, zuletzt = [], zufall = Math.random) {
   if (!pool.length) return null;
   const sperre = Math.min(6, Math.floor(pool.length / 2));
   const gesperrt = new Set(sperre ? zuletzt.slice(-sperre) : []);
-  let kandidaten = pool.filter((a) => !gesperrt.has(a.key));
-  if (!kandidaten.length) kandidaten = pool;
+  const pause = pausierte(pool, stand);
+  const frei = pool.filter((a) => !gesperrt.has(a.key));
+  let kandidaten = frei.filter((a) => !pause.has(a.key));
+  if (!kandidaten.length) kandidaten = frei.length ? frei : pool;
   const summe = kandidaten.reduce((s, a) => s + gewicht(fachVon(stand, a.key)), 0);
   let r = zufall() * summe;
   for (const a of kandidaten) {

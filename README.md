@@ -4,6 +4,7 @@ Karteikarten lernen mit sechs Fächern, auch ohne Netz. Läuft als Web-App ohne 
 
 - Richtig: ein Fach weiter. Falsch: zwei Fächer zurück. Neue Karten starten in Fach 1.
 - Pro Karte ist jedes Fach doppelt so wahrscheinlich wie das nächsthöhere (`gewicht` in `core.js`).
+- Karten ab Fach 2 pausieren nach einer Antwort für die nächsten 50 Antworten (`PAUSE` in `core.js`).
 - Dieses Repo enthält nur die App. Karten, Bilder und Lernstand liegen in einem privaten Repo, das man in der App unter „Sichern“ verbindet.
 
 | Datei | Aufgabe |

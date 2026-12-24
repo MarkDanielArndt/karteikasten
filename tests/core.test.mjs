@@ -19,6 +19,7 @@ test('Ziehung: Gewichte stimmen, neue Karten ohne Bonus',()=>{
   const karten={},stand={};
   for(let f=1;f<=6;f++)for(let i=0;i<4;i++){const id=`f${f}_${i}`;karten[id]=karte(id,[]);stand[id+':v']={fach:f,zeit:'x'}}
   karten.neu=karte('neu',[]); // noch nie gelernt
+  for(let i=0;i<K.PAUSE;i++)stand['spaeter'+i]={fach:1,zeit:'y'}; // Pause aller Karten ist vorbei
   const pool=K.auswahl(karten,stand,{}),n={};
   for(let i=0;i<200000;i++){const a=K.ziehe(pool,stand);n[a.key]=(n[a.key]||0)+1}
   const s=f=>[0,1,2,3].reduce((x,i)=>x+n[`f${f}_${i}:v`],0)/4;
@@ -51,4 +52,17 @@ test('Zeilen, Stempel',()=>{
   assert.equal(r.karten.length,3); assert.deepEqual(r.fehler,[4]);
   assert.ok(K.stempel('2099-01-01T00:00:00.000Z')>'2099-01-01T00:00:00.000Z');
   assert.equal(K.themaPfad(' Geografie >  Hauptstädte /'),'Geografie/Hauptstädte');
+});
+test('Pause: ab Fach 2 erst nach 50 anderen Antworten wieder, auch nach Neustart',()=>{
+  const karten={},stand={};let uhr=0;for(let i=0;i<300;i++)karten['k'+i]=karte('k'+i,[]);
+  const pool=K.auswahl(karten,stand,{}),wann={};
+  for(let i=0;i<3000;i++){const a=K.ziehe(pool,stand,[]);const f=K.fachVon(stand,a.key); // zuletzt immer leer = ständiger Neustart
+    if(f>1)assert.ok(i-wann[a.key]>=K.PAUSE,`nach ${i-wann[a.key]}`);
+    stand[a.key]={fach:K.nachAntwort(f,i%3>0),zeit:String(++uhr).padStart(6,'0')};wann[a.key]=i}
+});
+test('Pause: kleine Auswahl bleibt spielbar, ohne direkte Wiederholung',()=>{
+  for(const n of [1,2,3,8]){const karten={},stand={};for(let i=0;i<n;i++){karten['k'+i]=karte('k'+i,[]);stand[`k${i}:v`]={fach:3,zeit:'0'}}
+    const pool=K.auswahl(karten,stand,{faecher:[3]});let z=[],uhr=0;const gesehen=new Set();
+    for(let i=0;i<200;i++){const a=K.ziehe(pool,stand,z);if(n>1)assert.notEqual(a.key,z.at(-1));z.push(a.key);gesehen.add(a.key);stand[a.key]={fach:3,zeit:String(++uhr).padStart(6,'0')}}
+    assert.equal(gesehen.size,n)}
 });
