@@ -2,7 +2,7 @@ import * as K from './core.js';
 import * as store from './store.js';
 import { abgleich, pruefe, SyncFehler } from './sync.js';
 
-const FASSUNG = 5; // gleiche Zahl wie VERSION in sw.js
+const FASSUNG = 6; // gleiche Zahl wie VERSION in sw.js
 
 /* ---------- Zustand ---------- */
 
@@ -522,6 +522,15 @@ function seitenFeld(titel, anfang) {
   const text = h('textarea', { rows: 2, 'aria-label': titel, placeholder: 'Text oder Bild' });
   text.value = anfang?.text || '';
   const vorschau = h('div', { class: 'bildplatz' });
+  // Rangliste beim Ändern behalten und die eigene Zeile mit dem Text mitziehen
+  const rang = () => {
+    const t = text.value.trim();
+    if (!t || !anfang?.liste) return {};
+    return { liste: anfang.liste.map((x, i) => (i + 1 === anfang.platz ? t.split('\n')[0].trim() : x)), platz: anfang.platz };
+  };
+  const listenplatz = h('div', { class: 'listenplatz' });
+  const maleListe = () => { const l = rang(); listenplatz.replaceChildren(...(l.liste ? ranglisteEl(l).filter(Boolean) : [])); };
+  text.addEventListener('input', maleListe);
   const nimm = async (datei) => {
     if (!datei) return;
     try { bild = await bildAufnehmen(datei); } catch { melde('Dieses Bild lässt sich nicht öffnen. Probier es als JPG oder PNG.'); }
@@ -536,13 +545,12 @@ function seitenFeld(titel, anfang) {
     if (f) { e.preventDefault(); nimm(f); }
   });
   male();
+  maleListe();
   return {
-    el: h('div', { class: 'karteikarte eingabekarte' }, h('div', { class: 'karten-kopf' }, h('span', null, titel)), text, vorschau),
+    el: h('div', { class: 'karteikarte eingabekarte' }, h('div', { class: 'karten-kopf' }, h('span', null, titel)), text, listenplatz, vorschau),
     wert: () => {
       const t = text.value.trim();
-      // Rangliste beim Ändern behalten und die eigene Zeile mitziehen
-      const rang = t && anfang?.liste ? { liste: anfang.liste.map((x, i) => (i + 1 === anfang.platz ? t.split('\n')[0].trim() : x)), platz: anfang.platz } : {};
-      return { ...(t ? { text: t } : {}), ...(bild ? { bild } : {}), ...rang };
+      return { ...(t ? { text: t } : {}), ...(bild ? { bild } : {}), ...rang() };
     },
     text,
   };
