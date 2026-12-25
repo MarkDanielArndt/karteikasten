@@ -113,6 +113,7 @@ body[data-ansicht=ueben] #app { padding-bottom: calc(1rem + env(safe-area-inset-
 .karten-inhalt p { overflow-wrap: anywhere; hyphens: auto; white-space: pre-line; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .g1 { font-size: 2.5rem; letter-spacing: -.02em; } .g2 { font-size: 1.8rem; letter-spacing: -.01em; } .g3 { font-size: 1.35rem; } .karten-inhalt p.g4 { font-size: 1.1rem; font-weight: 400; line-height: 1.45; text-wrap: wrap; }
 /* Rangliste mit eingekreister Antwort */
+.karten-inhalt .rangliste.lang { font-size: 1.1rem; line-height: 1.2; gap: 0; } .karten-inhalt .rangliste.lang li { padding-block: .1rem; }
 .rangliste { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: .1rem; text-align: left; font-size: 1.2rem; line-height: 1.25; color: var(--grau); }
 .rangliste li { display: flex; gap: .5rem; padding: .2rem .85rem; border: 2.5px solid transparent; border-radius: 2rem; } .rangliste li > :first-child { min-width: 1.7rem; text-align: right; font-variant-numeric: tabular-nums; }
 .rangliste .treffer { border-color: var(--f1); color: var(--tinte); font-weight: 700; background: var(--papier); }

@@ -2,7 +2,7 @@ import * as K from './core.js';
 import * as store from './store.js';
 import { abgleich, pruefe, SyncFehler } from './sync.js';
 
-const FASSUNG = 6; // gleiche Zahl wie VERSION in sw.js
+const FASSUNG = 7; // gleiche Zahl wie VERSION in sw.js
 
 /* ---------- Zustand ---------- */
 
@@ -386,7 +386,7 @@ function textGroesse(text) {
 function ranglisteEl(s) {
   const hinweis = (s.text || '').split('\n').slice(1).join('\n');
   return [
-    h('ol', { class: 'rangliste' }, s.liste.map((x, i) => {
+    h('ol', { class: `rangliste${s.liste.length > 10 ? ' lang' : ''}` }, s.liste.map((x, i) => {
       const treffer = i + 1 === s.platz;
       return h('li', { class: treffer ? 'treffer' : null, 'aria-current': treffer ? 'true' : null }, h('span', null, `${i + 1}.`), h('span', null, x));
     })),

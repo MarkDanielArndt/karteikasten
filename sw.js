@@ -1,5 +1,5 @@
 // Hält die App selbst offline bereit. Bei jeder Änderung an der App VERSION erhöhen.
-const VERSION = 'kk-6';
+const VERSION = 'kk-7';
 const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'store.js', 'sync.js', 'manifest.webmanifest',
   'fonts/latin.woff2', 'fonts/latin-ext.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
