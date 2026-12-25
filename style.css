@@ -112,6 +112,11 @@ body[data-ansicht=ueben] #app { padding-bottom: calc(1rem + env(safe-area-inset-
 .karten-inhalt::before, .karten-inhalt::after { content: ''; margin: auto; }
 .karten-inhalt p { overflow-wrap: anywhere; hyphens: auto; white-space: pre-line; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .g1 { font-size: 2.5rem; letter-spacing: -.02em; } .g2 { font-size: 1.8rem; letter-spacing: -.01em; } .g3 { font-size: 1.35rem; } .karten-inhalt p.g4 { font-size: 1.1rem; font-weight: 400; line-height: 1.45; text-wrap: wrap; }
+/* Rangliste mit eingekreister Antwort */
+.rangliste { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: .1rem; text-align: left; font-size: 1.2rem; line-height: 1.25; color: var(--grau); }
+.rangliste li { display: flex; gap: .5rem; padding: .2rem .85rem; border: 2.5px solid transparent; border-radius: 2rem; } .rangliste li > :first-child { min-width: 1.7rem; text-align: right; font-variant-numeric: tabular-nums; }
+.rangliste .treffer { border-color: var(--f1); color: var(--tinte); font-weight: 700; background: var(--papier); }
+.karten-inhalt p.ranghinweis { font-size: 1rem; font-weight: 400; color: var(--grau); }
 .kartenbild { max-width: 100%; object-fit: contain; border: 1px solid var(--kante); background: #fff; } .kartenbild.fehlt, .kartenbild:not([src]) { min-width: 3rem; min-height: 2rem; background: var(--linie); }
 .karten-inhalt .kartenbild { max-height: 22rem; min-height: 0; flex: 0 1 auto; width: auto; } .karten-inhalt .kartenbild[src] { min-width: min(80%, 15rem); }
 .antwort { display: grid; gap: .75rem; min-height: 4.4rem; } .antwort .knopf { min-height: 4.4rem; font-size: 1.2rem; } .antwort.zwei { grid-template-columns: 1fr 1fr; }
@@ -151,7 +156,7 @@ input::placeholder, textarea::placeholder { color: var(--grau); opacity: .85; }
 .meldung { position: fixed; left: 50%; bottom: calc(5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(92vw, 32rem); background: #10283a; color: #fff; border: 1px solid #4a6375; border-radius: 6px; padding: .7rem 1rem; display: flex; align-items: center; gap: 1rem; z-index: 20; pointer-events: none; }
 .meldung button { pointer-events: auto; background: none; border: 0; color: #ffd45e; font-weight: 700; padding: .3rem 0; }
 
-@media (max-height: 690px) { .g1 { font-size: 2rem; } .fach + .fach { margin-top: -1.1rem; }
+@media (max-height: 690px) { .rangliste { font-size: 1.05rem; gap: 0; } .rangliste li { padding-block: .08rem; } .g1 { font-size: 2rem; } .fach + .fach { margin-top: -1.1rem; }
   .fach { padding-bottom: max(calc(var(--stapel) * .55), .95rem); } .stapel { height: calc(var(--stapel) * .55); bottom: calc(max(calc(var(--stapel) * .55), .95rem) - var(--stapel) * .55); } .blatt { min-height: 1.8rem; padding-block: .1rem; }
   .kopf { padding: .6rem 0 .5rem; } .kasten { margin-top: .4rem; } .front { padding: .8rem; } .schild { padding: .45rem 1rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

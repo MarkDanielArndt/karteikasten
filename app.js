@@ -378,13 +378,25 @@ function textGroesse(text) {
   if (text.length <= 60 && wort <= 17) return 'g2';
   return text.length <= 160 ? 'g3' : 'g4';
 }
-function seite(s, thema, fach) {
+// Rangliste: ganze Liste zeigen, die gefragte Zeile eingekreist, darunter ein möglicher Hinweis
+function ranglisteEl(s) {
+  const hinweis = (s.text || '').split('\n').slice(1).join('\n');
+  return [
+    h('ol', { class: 'rangliste' }, s.liste.map((x, i) => {
+      const treffer = i + 1 === s.platz;
+      return h('li', { class: treffer ? 'treffer' : null, 'aria-current': treffer ? 'true' : null }, h('span', null, `${i + 1}.`), h('span', null, x));
+    })),
+    hinweis && h('p', { class: 'ranghinweis' }, hinweis),
+  ];
+}
+function seite(s, thema, fach, alsAntwort = false) {
   const text = s?.text || '';
+  const rangliste = alsAntwort && s?.liste?.length > 1;
   return [
     h('div', { class: 'karten-kopf' }, h('span', null, thema), h('span', { class: `marke f${fach}` }, FACHNAME(fach))),
     h('div', { class: `karten-inhalt ${s?.bild ? 'mit-bild' : ''}` },
       s?.bild && bildEl(s.bild, text ? '' : 'Bild der Karte'),
-      text && h('p', { class: textGroesse(text) }, text)),
+      rangliste ? ranglisteEl(s) : text && h('p', { class: textGroesse(text) }, text)),
   ];
 }
 function umdrehen() {
@@ -424,7 +436,7 @@ function seiteUeben() {
     h('div', { class: `lernkarte${runde.offen ? ' gedreht' : ''}`, onclick: umdrehen },
       h('div', { class: 'dreh' },
         h('article', { class: 'karteikarte karte-vorne', 'aria-hidden': runde.offen ? 'true' : null }, seite(vorn, thema, fach)),
-        h('article', { class: 'karteikarte karte-hinten', 'aria-hidden': runde.offen ? null : 'true' }, seite(hinten, thema, fach)))),
+        h('article', { class: 'karteikarte karte-hinten', 'aria-hidden': runde.offen ? null : 'true' }, seite(hinten, thema, fach, true)))),
     antwortLeiste())];
 }
 addEventListener('keydown', (e) => {
@@ -522,7 +534,12 @@ function seitenFeld(titel, anfang) {
   male();
   return {
     el: h('div', { class: 'karteikarte eingabekarte' }, h('div', { class: 'karten-kopf' }, h('span', null, titel)), text, vorschau),
-    wert: () => ({ ...(text.value.trim() ? { text: text.value.trim() } : {}), ...(bild ? { bild } : {}) }),
+    wert: () => {
+      const t = text.value.trim();
+      // Rangliste beim Ändern behalten und die eigene Zeile mitziehen
+      const rang = t && anfang?.liste ? { liste: anfang.liste.map((x, i) => (i + 1 === anfang.platz ? t.split('\n')[0].trim() : x)), platz: anfang.platz } : {};
+      return { ...(t ? { text: t } : {}), ...(bild ? { bild } : {}), ...rang };
+    },
     text,
   };
 }
