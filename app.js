@@ -2,6 +2,8 @@ import * as K from './core.js';
 import * as store from './store.js';
 import { abgleich, pruefe, SyncFehler } from './sync.js';
 
+const FASSUNG = 5; // gleiche Zahl wie VERSION in sw.js
+
 /* ---------- Zustand ---------- */
 
 let karten = {};
@@ -173,7 +175,8 @@ async function sync({ laut = false } = {}) {
   if (syncNochmal) { syncNochmal = false; syncBald(1500); }
   else if (syncProblem?.art === 'spaeter') syncBald(60_000);
   const neueKarten = vorher !== K.schreibeKarten(karten);
-  if (ansicht.name === 'lernen' || ansicht.name === 'sichern' || (ansicht.name === 'karten' && neueKarten)) zeichne();
+  if (ansicht.name === 'lernen' || ansicht.name === 'sichern' || (ansicht.name === 'karten' && neueKarten)
+    || (ansicht.name === 'ueben' && neueKarten && !runde?.offen)) zeichne();
   else statusZeigen();
 }
 function statusText() {
@@ -228,6 +231,7 @@ function zeichne() {
   document.body.dataset.ansicht = ansicht.name;
   app.replaceChildren(...[seiten[ansicht.name]()].flat());
   statusZeigen();
+  vielleichtNeuLaden();
 }
 
 /* ---------- Lernen: der Kasten ---------- */
@@ -668,6 +672,8 @@ function seiteSichern() {
     h('div', { class: 'nebeneinander' }, h('button', { type: 'button', class: 'knopf', onclick: kopieLaden }, 'Kopie speichern'),
       h('label', { class: 'knopf' }, 'Kopie einlesen', einlesen)));
 
+  const fassung = h('p', { class: 'hinweis' }, `App-Fassung ${FASSUNG}`);
+
   if (konto) {
     return rahmen('Sichern', h('section', { class: 'abschnitt' },
       h('h2', null, text),
@@ -680,9 +686,9 @@ function seiteSichern() {
       h('div', { class: 'nebeneinander' },
         h('button', { type: 'button', class: 'knopf', onclick: () => { ansicht = { name: 'sichern', neuerSchluessel: true }; zeichne(); } }, 'Schlüssel ersetzen'),
         h('button', { type: 'button', class: 'textknopf rot', onclick: async () => { konto = null; syncProblem = null; await store.schreib('konto', null); zeichne(); melde('Verbindung getrennt.'); } }, 'Trennen'))),
-    ansicht.neuerSchluessel && verbinden());
+    ansicht.neuerSchluessel && verbinden(), fassung);
   }
-  return rahmen('Sichern', verbinden(), kopie);
+  return rahmen('Sichern', verbinden(), kopie, fassung);
 }
 function verbinden() {
   const repo = h('input', { type: 'text', name: 'repo', placeholder: 'dein-name/karteikasten-daten', autocapitalize: 'none', autocomplete: 'off', spellcheck: false, value: konto?.repo || '' });
@@ -718,6 +724,22 @@ function verbinden() {
     fehler, knopf);
 }
 
+/* ---------- Neue Fassung der App ---------- */
+
+let neueFassung = false, anmeldung = null;
+// Lädt neu, sobald der Kasten zu sehen ist, nie mitten in einer Lernrunde oder Eingabe.
+function vielleichtNeuLaden() {
+  if (!neueFassung) return;
+  setTimeout(() => { if (ansicht.name === 'lernen' && !document.querySelector('dialog[open]')) location.reload(); }, 400);
+}
+function aktuellHalten() {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  let lief = !!sw.controller; // beim allerersten Start gibt es nichts neu zu laden
+  sw.addEventListener('controllerchange', () => { if (lief) { neueFassung = true; vielleichtNeuLaden(); } lief = true; });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((r) => { anmeldung = r; }).catch(() => {});
+}
+
 /* ---------- Start ---------- */
 
 async function start() {
@@ -734,13 +756,14 @@ async function start() {
   }
   try { history.replaceState(ansicht, ''); } catch { /* Vorschau */ }
   zeichne();
-  if (!beispiel) navigator.serviceWorker?.register('sw.js').catch(() => {});
+  if (!beispiel) aktuellHalten();
   sync();
 }
 addEventListener('online', () => { statusZeigen(); sync(); });
 addEventListener('offline', statusZeigen);
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') { if (konto && ungesichert()) sync(); return; }
+  anmeldung?.update().catch(() => {});
   // Vielleicht hat ein zweiter Tab weitergelernt
   const [k, s] = await Promise.all([store.lies('karten'), store.lies('stand')]);
   if (k) karten = K.mischeKarten(karten, k);

@@ -13,6 +13,6 @@ Karteikarten lernen mit sechs Fächern, auch ohne Netz. Läuft als Web-App ohne 
 | `store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `sync.js` | Abgleich mit dem privaten GitHub-Repo |
 | `app.js`, `style.css` | Oberfläche |
-| `sw.js` | hält die App offline bereit. **Bei jeder Änderung `VERSION` erhöhen**, sonst bleibt auf dem Handy die alte Fassung. |
+| `sw.js` | hält die App offline bereit. **Bei jeder Änderung `VERSION` und in `app.js` `FASSUNG` erhöhen**, sonst bleibt auf dem Handy die alte Fassung. |
 
 Schrift: Familjen Grotesk, SIL Open Font License (`fonts/LICENSE`).

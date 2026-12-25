@@ -1,5 +1,5 @@
 // Hält die App selbst offline bereit. Bei jeder Änderung an der App VERSION erhöhen.
-const VERSION = 'kk-4';
+const VERSION = 'kk-5';
 const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'store.js', 'sync.js', 'manifest.webmanifest',
   'fonts/latin.woff2', 'fonts/latin-ext.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -9,9 +9,15 @@ self.addEventListener('install', (e) => {
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((n) => Promise.all(n.filter((k) => k.startsWith('kk-') && k !== VERSION).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const alte = (await caches.keys()).filter((k) => k.startsWith('kk-') && k !== VERSION);
+    await Promise.all(alte.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // Fassungen vor kk-5 laden sich nicht selbst neu. Nicht abwarten: Das Neuladen braucht den fertigen Worker.
+    if (alte.some((k) => Number(k.slice(3)) < 5)) {
+      self.clients.matchAll({ type: 'window' }).then((l) => l.forEach((c) => c.navigate(c.url).catch(() => {})));
+    }
+  })());
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
