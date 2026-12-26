@@ -2,7 +2,7 @@ import * as K from './core.js';
 import * as store from './store.js';
 import { abgleich, pruefe, SyncFehler } from './sync.js';
 
-const FASSUNG = 7; // gleiche Zahl wie VERSION in sw.js
+const FASSUNG = 8; // gleiche Zahl wie VERSION in sw.js
 
 /* ---------- Zustand ---------- */
 

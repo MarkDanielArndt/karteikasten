@@ -119,7 +119,7 @@ body[data-ansicht=ueben] #app { padding-bottom: calc(1rem + env(safe-area-inset-
 .rangliste .treffer { border-color: var(--f1); color: var(--tinte); font-weight: 700; background: var(--papier); }
 .karten-inhalt p.ranghinweis { font-size: 1rem; font-weight: 400; color: var(--grau); }
 .kartenbild { max-width: 100%; object-fit: contain; border: 1px solid var(--kante); background: #fff; } .kartenbild.fehlt, .kartenbild:not([src]) { min-width: 3rem; min-height: 2rem; background: var(--linie); }
-.karten-inhalt .kartenbild { max-height: 22rem; min-height: 0; flex: 0 1 auto; width: auto; } .karten-inhalt .kartenbild[src] { min-width: min(80%, 15rem); }
+.karten-inhalt .kartenbild { max-height: 22rem; min-height: 0; flex: 0 1 auto; width: auto; } .karten-inhalt .kartenbild[src][data-pfad$='.svg'] { min-width: min(80%, 15rem); }
 .antwort { display: grid; gap: .75rem; min-height: 4.4rem; } .antwort .knopf { min-height: 4.4rem; font-size: 1.2rem; } .antwort.zwei { grid-template-columns: 1fr 1fr; }
 .urteil { border: 0; border-radius: 6px; min-height: 4.4rem; display: grid; align-content: center; color: #fff; }
 .urteil strong { font-size: 1.2rem; line-height: 1.25; } .urteil span { font-size: .92rem; }
