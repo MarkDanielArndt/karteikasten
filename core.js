@@ -55,7 +55,8 @@ export function pausierte(pool, stand) {
   const letzte = Object.keys(stand).filter((k) => stand[k].zeit)
     .sort((a, b) => (stand[a].zeit < stand[b].zeit ? 1 : -1)).slice(0, PAUSE);
   const imPool = new Set(pool.map((a) => a.key));
-  return new Set(letzte.filter((k) => imPool.has(k) && fachVon(stand, k) > 1).slice(0, Math.floor(pool.length / 2)));
+  // Erst auf das halbe Thema kürzen, dann nach Fach filtern: sonst kommen Karten in kleinen Themen nie aus der Pause.
+  return new Set(letzte.filter((k) => imPool.has(k)).slice(0, Math.floor(pool.length / 2)).filter((k) => fachVon(stand, k) > 1));
 }
 
 // Gewichtete Zufallsziehung. Zuletzt gezeigte und pausierte Karten setzen aus.

@@ -66,3 +66,12 @@ test('Pause: kleine Auswahl bleibt spielbar, ohne direkte Wiederholung',()=>{
     for(let i=0;i<200;i++){const a=K.ziehe(pool,stand,z);if(n>1)assert.notEqual(a.key,z.at(-1));z.push(a.key);gesehen.add(a.key);stand[a.key]={fach:3,zeit:String(++uhr).padStart(6,'0')}}
     assert.equal(gesehen.size,n)}
 });
+test('Pause: in kleinen Themen kommen Karten ab Fach 2 nach dem halben Thema wieder',()=>{
+  const karten={},stand={};let uhr=0;
+  for(let i=0;i<34;i++){karten['k'+i]=karte('k'+i,[]);if(i<9)stand[`k${i}:v`]={fach:2,zeit:String(++uhr).padStart(6,'0')}}
+  const pool=K.auswahl(karten,stand,{}),z=[],gesehen=new Map();
+  for(let i=0;i<3000;i++){const a=K.ziehe(pool,stand,z);z.push(a.key);
+    if(K.fachVon(stand,a.key)>1&&!gesehen.has(a.key)){gesehen.set(a.key,new Set(z.slice(0,-1)).size)}
+    else if(K.fachVon(stand,a.key)===1)stand[a.key]={fach:1,zeit:String(++uhr).padStart(6,'0')}} // alles andere bleibt falsch
+  assert.equal(gesehen.size,9);assert.ok(Math.min(...gesehen.values())>=8,`${[...gesehen.values()]}`);
+});
