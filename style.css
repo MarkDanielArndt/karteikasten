@@ -101,6 +101,9 @@ button, label.knopf, .bildknopf { cursor: pointer; touch-action: manipulation; }
 body[data-ansicht=ueben] #app { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; height: 100dvh; }
 .ueben-kopf { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0; }
 .rund { width: 3rem; height: 3rem; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; margin: 0 -.6rem; } .rund:disabled { opacity: .3; cursor: default; }
+.ueben-rechts { display: flex; gap: .5rem; }
+.loeschkarte { display: grid; gap: .6rem; justify-items: center; text-align: center; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; overflow-y: auto; min-height: 0; border: 1px solid var(--linie); border-radius: 6px; padding: .8rem; } .loeschkarte img { max-width: 100%; max-height: 9rem; object-fit: contain; }
+.knopf.loeschen { background: #b32638; border-color: #b32638; color: #fff; }
 .zaehler { display: flex; gap: 1.2rem; color: var(--grau); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ueben { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1rem; }
 .lernkarte { flex: 1; min-height: 0; perspective: 1400px; max-height: 34rem; cursor: pointer; } .lernkarte.gedreht { cursor: default; }

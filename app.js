@@ -2,7 +2,7 @@ import * as K from './core.js';
 import * as store from './store.js';
 import { abgleich, pruefe, SyncFehler } from './sync.js';
 
-const FASSUNG = 9; // gleiche Zahl wie VERSION in sw.js
+const FASSUNG = 10; // gleiche Zahl wie VERSION in sw.js
 
 /* ---------- Zustand ---------- */
 
@@ -43,6 +43,7 @@ const ICONS = {
   sichern: 'M20 11a8 8 0 0 0-14.3-4L3 10M3 5v5h5M4 13a8 8 0 0 0 14.3 4L21 14M21 19v-5h-5',
   zu: 'M6 6l12 12M18 6L6 18',
   zurueck: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2',
+  loeschen: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   bild: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
   pfeil: 'M6 9l6 6 6-6',
 };
@@ -376,6 +377,33 @@ function rueckgaengig() {
   runde.offen = true;
   zeichne();
 }
+function karteLoeschen(k) {
+  karten[k.id] = { id: k.id, geloescht: true, erstellt: k.erstellt, geaendert: K.stempel(k.geaendert) };
+  speicherKarten();
+}
+const geloeschtMelden = (k) => melde('Karte gelöscht.', 'Zurückholen', () => { karteSpeichern(k); speicherKarten(); if (ansicht.name === 'ueben' && runde && !runde.frage) naechste(); zeichne(); });
+// Löschen beim Lernen: erst nachfragen, dann mit der nächsten Karte weiter
+function loeschDialog() {
+  const k = karten[runde?.frage?.id];
+  if (!k || k.geloescht) return;
+  const d = h('dialog', { class: 'blatt-dialog', 'aria-labelledby': 'loeschfrage', onclose: () => d.remove(), onclick: (e) => { if (e.target === d) d.close(); } },
+    h('div', { class: 'dialog-innen' },
+      h('h2', { id: 'loeschfrage' }, 'Diese Karte löschen?'),
+      h('div', { class: 'loeschkarte' }, k.vorne?.bild && bildEl(k.vorne.bild), k.vorne?.text && h('p', null, k.vorne.text)),
+      k.beidseitig && h('p', { class: 'hinweis links' }, 'Sie wird vorwärts und rückwärts nicht mehr abgefragt.'),
+      h('div', { class: 'nebeneinander' },
+        h('button', { type: 'button', class: 'knopf', autofocus: true, onclick: () => d.close() }, 'Behalten'),
+        h('button', { type: 'button', class: 'knopf loeschen', onclick: () => {
+          d.close();
+          karteLoeschen(k);
+          runde.verlauf = runde.verlauf.filter((v) => v.frage.id !== k.id); // „Zurücknehmen“ soll keine gelöschte Karte zeigen
+          naechste();
+          zeichne();
+          geloeschtMelden(k);
+        } }, 'Löschen'))));
+  document.body.append(d);
+  d.showModal();
+}
 function textGroesse(text) {
   const wort = Math.max(0, ...text.split(/\s+/).map((w) => w.length));
   if (text.length <= 28 && wort <= 12) return 'g1';
@@ -425,7 +453,9 @@ function seiteUeben() {
   const kopf = h('header', { class: 'ueben-kopf' },
     h('button', { type: 'button', class: 'rund', 'aria-label': 'Beenden', onclick: zurueck }, icon('zu')),
     h('p', { class: 'zaehler' }, h('span', null, `${runde.richtig} richtig`), h('span', null, `${runde.falsch} falsch`)),
-    h('button', { type: 'button', class: 'rund', 'aria-label': 'Letzte Antwort zurücknehmen', disabled: !runde.verlauf.length, onclick: rueckgaengig }, icon('zurueck')));
+    h('div', { class: 'ueben-rechts' },
+      runde.frage && h('button', { type: 'button', class: 'rund', 'aria-label': 'Diese Karte löschen', onclick: loeschDialog }, icon('loeschen')),
+      h('button', { type: 'button', class: 'rund', 'aria-label': 'Letzte Antwort zurücknehmen', disabled: !runde.verlauf.length, onclick: rueckgaengig }, icon('zurueck'))));
   if (!runde.frage) {
     return [kopf, h('main', { class: 'ueben fertig' }, h('h2', null, 'Alle Karten sind weitergewandert'),
       h('p', null, `In ${filter.faecher.length ? filter.faecher.map(FACHNAME).join(', ') : 'dieser Auswahl'} liegt gerade nichts mehr.`),
@@ -444,7 +474,7 @@ function seiteUeben() {
     antwortLeiste())];
 }
 addEventListener('keydown', (e) => {
-  if (ansicht.name !== 'ueben' || !runde?.frage || e.metaKey || e.ctrlKey) return;
+  if (ansicht.name !== 'ueben' || !runde?.frage || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]')) return;
   if (!runde.offen && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); umdrehen(); }
   else if (runde.offen && (e.key === 'ArrowRight' || e.key === '2')) antworte(true);
   else if (runde.offen && (e.key === 'ArrowLeft' || e.key === '1')) antworte(false);
@@ -633,10 +663,9 @@ function seiteKarte() {
   } }, v.el, r.el, themen.el, beide.el, faecher.map((f) => f.el),
     h('button', { type: 'submit', class: 'knopf voll' }, 'Änderungen speichern'),
     h('button', { type: 'button', class: 'textknopf rot', onclick: () => {
-      karten[k.id] = { id: k.id, geloescht: true, erstellt: k.erstellt, geaendert: K.stempel(k.geaendert) };
-      speicherKarten();
+      karteLoeschen(k);
       zurueck();
-      melde('Karte gelöscht.', 'Zurückholen', () => { karteSpeichern(k); speicherKarten(); zeichne(); });
+      geloeschtMelden(k);
     } }, 'Karte löschen')));
 }
 
